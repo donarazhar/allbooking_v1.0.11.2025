@@ -10,7 +10,9 @@
 /storage
 /public/storage
 /public/hot
+/public/build
 /public/uploads
+package-lock.json
 .env
 .env.backup
 .phpunit.result.cache
