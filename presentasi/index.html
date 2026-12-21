@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Booking Aula | YPI Al Azhar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stage: #041322;
+      --bg-slide: #fcfdff;
+      --surface: #ffffff;
+      --surface-soft: #f3f7fb;
+      --brand-900: #003153;
+      --brand-800: #005288;
+      --brand-700: #0072b5;
+      --brand-100: #e3f2fb;
+      --brand-50: #f2f8fd;
+      --gold-600: #b8801c;
+      --gold-500: #d19a2e;
+      --gold-400: #f0c975;
+      --gold-100: #fdf5e4;
+      --rose-600: #b83227;
+      --rose-100: #fdf0ef;
+      --ink-900: #111c29;
+      --ink-600: #49596b;
+      --ink-400: #7f8d9c;
+      --border: #dbe5ef;
+      --shadow-stage: 0 30px 80px rgba(0, 0, 0, 0.58);
+      --shadow-card: 0 8px 24px rgba(0, 50, 90, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 114, 181, 0.36), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(0, 82, 136, 0.25), transparent 45%),
+        var(--bg-stage);
+      color: var(--ink-900);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 9%;
+      background: linear-gradient(90deg, var(--brand-700), #42b4f5);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stage */
+    .stage {
+      width: 100%;
+      max-width: 1260px;
+      height: calc(100vh - 80px);
+      max-height: 720px;
+      padding: 18px 28px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-slide);
+      border-radius: 22px;
+      box-shadow: var(--shadow-stage);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+      flex-direction: column;
+      animation: slideEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Geometric Watermark */
+    .geo-watermark {
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 340px;
+      height: 340px;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+
+    /* Header */
+    .slide-header {
+      padding: 22px 48px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brand-700);
+      margin-bottom: 6px;
+    }
+
+    .slide-kicker::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: var(--brand-700);
+      border-radius: 2px;
+    }
+
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink-900);
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .slide-title em {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      color: var(--brand-700);
+      font-weight: 700;
+    }
+
+    .unit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
+      background: var(--brand-50);
+      border: 1px solid #c4e0f4;
+      color: var(--brand-800);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .unit-pill img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      padding: 26px 48px 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Cover & Closing Slides */
+    .slide-hero {
+      background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-800) 52%, var(--brand-700) 100%);
+      color: #ffffff;
+      padding: 50px 64px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slide-hero .geo-watermark {
+      opacity: 0.12;
+      width: 440px;
+      height: 440px;
+      right: -70px;
+      bottom: -70px;
+    }
+
+    .hero-top-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .hero-logo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .hero-title {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      max-width: 920px;
+      margin-bottom: 22px;
+    }
+
+    .hero-title em {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      color: #9dd8ff;
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      font-size: 19px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 820px;
+      margin-bottom: 28px;
+    }
+
+    .hero-callout {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 4px solid #7ccbff;
+      border-radius: 0 14px 14px 0;
+      padding: 20px 26px;
+      max-width: 860px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #f4f9ff;
+    }
+
+    /* Full Statement Slides (Slide 3 & Slide 4) */
+    .slide-statement {
+      padding: 60px 72px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .slide-statement.dark {
+      background: radial-gradient(circle at top left, var(--brand-700) 0%, var(--brand-900) 70%);
+      color: #ffffff;
+    }
+
+    .slide-statement.light {
+      background: linear-gradient(135deg, #f3f8fc 0%, #e7f1fa 100%);
+      color: var(--ink-900);
+    }
+
+    .statement-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      margin-bottom: 18px;
+    }
+
+    .statement-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #bfe4ff;
+      margin-bottom: 22px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(157, 216, 255, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .slide-statement.light .statement-kicker {
+      color: var(--brand-800);
+      border-color: #b5d8f0;
+      background: #ffffff;
+    }
+
+    .statement-quote {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1.24;
+      max-width: 960px;
+      letter-spacing: -0.01em;
+    }
+
+    .statement-quote em {
+      font-style: italic;
+      color: #8ed2ff;
+    }
+
+    .slide-statement.light .statement-quote em {
+      color: var(--brand-700);
+    }
+
+    .statement-divider {
+      width: 90px;
+      height: 4px;
+      border-radius: 99px;
+      background: #59b7f5;
+      margin: 28px auto 0;
+    }
+
+    /* Callout Banner */
+    .callout-banner {
+      background: linear-gradient(90deg, var(--brand-900), var(--brand-700));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 26px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 10px 26px rgba(0, 65, 110, 0.16);
+    }
+
+    .callout-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .callout-banner p {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 65, 110, 0.1);
+    }
+
+    .card-brand {
+      background: linear-gradient(180deg, #ffffff 0%, var(--brand-50) 100%);
+      border-color: #c6e1f4;
+    }
+
+    .card-gold {
+      background: linear-gradient(180deg, #ffffff 0%, var(--gold-100) 100%);
+      border-color: #edd8a8;
+    }
+
+    .card-rose {
+      background: linear-gradient(180deg, #ffffff 0%, var(--rose-100) 100%);
+      border-color: #f2c8c4;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--brand-100);
+      color: var(--brand-800);
+    }
+
+    .card-gold .icon-box {
+      background: #f8e9c6;
+      color: var(--gold-600);
+    }
+
+    .card-rose .icon-box {
+      background: #fadbd8;
+      color: var(--rose-600);
+    }
+
+    .card h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.3;
+    }
+
+    .card p,
+    .card li {
+      font-size: 14.2px;
+      line-height: 1.6;
+      color: var(--ink-600);
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Workflow Steps (Slide 8) */
+    .wf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand-700);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wf-card.gold {
+      border-top-color: var(--gold-500);
+      background: #fffdf8;
+    }
+
+    .wf-num {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-700);
+    }
+
+    .wf-card.gold .wf-num {
+      color: var(--gold-600);
+    }
+
+    .wf-card h4 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+    }
+
+    .wf-card p {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--ink-600);
+    }
+
+    /* Table */
+    .schedule-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      font-size: 13.8px;
+    }
+
+    .schedule-table th {
+      background: var(--brand-800);
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .schedule-table td {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-900);
+      line-height: 1.5;
+    }
+
+    .schedule-table tr:nth-child(even) td {
+      background: #f7fafd;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--brand-100);
+      color: var(--brand-800);
+    }
+
+    .tag-pill.gold {
+      background: var(--gold-100);
+      color: var(--gold-600);
+    }
+
+    /* Metric Highlight Cards */
+    .stat-chip {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--brand-800);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .card-gold .stat-chip {
+      color: var(--gold-600);
+    }
+
+    .card-rose .stat-chip {
+      color: var(--rose-600);
+    }
+
+    /* Controls Bar */
+    .controls {
+      width: 100%;
+      max-width: 1260px;
+      padding: 8px 28px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #b7cbe0;
+      font-size: 13px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: #4ab6f7;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--brand-700);
+      border-color: var(--brand-700);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Overview Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 28, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 32px 44px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .thumb-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 18px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .thumb-card:hover,
+    .thumb-card.current {
+      border-color: #59b7f5;
+      background: rgba(0, 114, 181, 0.34);
+      transform: translateY(-2px);
+    }
+
+    .thumb-card small {
+      color: #84cfff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .thumb-card h4 {
+      margin-top: 6px;
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .slide-header, .slide-body, .slide-hero, .slide-statement {
+        padding: 24px;
+      }
+      .hero-title {
+        font-size: 28px;
+      }
+      .statement-quote {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="stage">
+
+    <!-- HALAMAN 1: COVER -->
+    <section class="slide slide-hero active" data-title="Sistem Booking Aula | YPI Al Azhar">
+      <svg class="geo-watermark" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="88" stroke="white" stroke-width="1.5" />
+        <polygon points="100,14 186,100 100,186 14,100" stroke="white" stroke-width="1.5" />
+        <rect x="40" y="40" width="120" height="120" stroke="white" stroke-width="1.5" />
+        <circle cx="100" cy="100" r="42" stroke="white" stroke-width="1.5" />
+      </svg>
+      <div class="hero-top-brand">
+        <div class="hero-logo-wrap">
+          <img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" />
+        </div>
+        <div class="hero-badge">Sistem Booking Aula • YPI Al Azhar</div>
+      </div>
+      <h1 class="hero-title">Aplikasi Booking Aula <em>YPI Al Azhar</em></h1>
+      <div class="hero-callout">
+        “Membangun Ekosistem Layanan 1 Pintu untuk kemudahan klien, menertibkan penjadwalan, dan menghadirkan kontrol terpusat bagi Kepala Dirat Daksos serta Kepala Kantor Masjid.”
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: LATAR BELAKANG -->
+    <section class="slide" data-title="Latar Belakang: Mengapa Aplikasi Booking Penting?">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">01 • Latar Belakang</div>
+          <h2 class="slide-title">Mengapa Aplikasi <em>Booking</em> Penting Dibuat?</h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> YPI Al Azhar</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-brand">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
+              <h3>1 Pintu Admin Aula</h3>
+            </div>
+            <p>Menyatukan seluruh admin aula di YPI Al Azhar untuk mengelola penjadwalan dalam <strong>1 sistem yang tertib, seragam &amp; bebas bentrok jadwal</strong>.</p>
+          </div>
+          <div class="card card-brand">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+                </svg>
+              </div>
+              <h3>Kemudahan Klien</h3>
+            </div>
+            <p>Klien bisa memilih aula yang diinginkan, dan ketika tanggal yang diinginkan tidak tersedia di salah satu aula, maka klien bisa <strong>melihat ketersediaan di aula lain</strong>.</p>
+          </div>
+          <div class="card card-gold">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 3v18h18" /><path d="M7 14l4-4 4 3 5-6" />
+                </svg>
+              </div>
+              <h3>Kontrol Terpusat</h3>
+            </div>
+            <p>Visibilitas penuh kepada Pimpinan untuk memantau <strong>aktivitas, okupansi, dan transaksi</strong> seluruh aula di bawah koordinasinya.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 3: STATEMENT BESAR 1 -->
+    <section class="slide slide-statement dark" data-title="Aplikasi adalah Ujung Jalan">
+      <svg class="geo-watermark" viewBox="0 0 200 200" fill="none" style="opacity: 0.1; width: 420px; height: 420px;">
+        <circle cx="100" cy="100" r="88" stroke="white" stroke-width="1.5" />
+        <polygon points="100,14 186,100 100,186 14,100" stroke="white" stroke-width="1.5" />
+      </svg>
+      <img class="statement-logo" src="./logo-alazhar.png" alt="Logo YPI Al Azhar" />
+      <div class="statement-kicker">Perspektif Transformasi</div>
+      <h2 class="statement-quote">“Aplikasi adalah <em>Ujung Jalan</em>, Budaya Digital adalah <span style="color: var(--gold-400);">Jalan Ninjanya</span>.”</h2>
+      <div class="statement-divider"></div>
+    </section>
+
+    <!-- HALAMAN 4: STATEMENT BESAR 2 -->
+    <section class="slide slide-statement light" data-title="Mindset Budaya Digital">
+      <img class="statement-logo" src="./logo-alazhar.png" alt="Logo YPI Al Azhar" />
+      <div class="statement-kicker">Pesan Kunci</div>
+      <h2 class="statement-quote">“Memikirkan aplikasi tanpa <em>budaya digital</em>, ibarat menyiapkan wadahnya <span style="color: var(--gold-600);">tanpa menyiapkan ekosistemnya</span>.”</h2>
+      <div class="statement-divider"></div>
+    </section>
+
+    <!-- HALAMAN 5: BUDAYA DIGITAL WA CENTER -->
+    <section class="slide" data-title="Budaya Digital: WA Center Terpusat">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">02 • Budaya Digital (Komunikasi)</div>
+          <h2 class="slide-title">WA Center Terpusat: Wadah <em>1 Pintu</em> Komunikasi Klien</h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> WA Center</div>
+      </div>
+      <div class="slide-body">
+        <div class="callout-banner">
+          <div class="callout-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
+            </svg>
+          </div>
+          <p>Pentingnya wadah <strong>1 pintu komunikasi klien</strong> agar ketika satu pengelola pergi/mutasi, pengelola penggantinya tetap mendapatkan seluruh informasi dan riwayat percakapan yang ditinggalkan.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card card-rose">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+              </div>
+              <h3>Risiko Device Pribadi</h3>
+            </div>
+            <ul>
+              <li>Selama ini komunikasi dengan klien dan marketing catering masih memakai <strong>device pribadi</strong> pengelola aula.</li>
+              <li><strong>Saat Pengelola Pergi / Mutasi:</strong> Seluruh <em>history chat</em>, kesepakatan awal, dan informasi prospek klien ikut terbawa atau hilang.</li>
+              <li>Pengelola pengganti harus memulai dari nol tanpa konteks percakapan sebelumnya.</li>
+            </ul>
+          </div>
+          <div class="card card-brand">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h3>Solusi: WA Center Terpusat</h3>
+            </div>
+            <ul>
+              <li>Menjadikan <strong>WA Center Terpusat</strong> sebagai kanal resmi komunikasi aktif dengan klien &amp; marketing catering.</li>
+              <li><strong>Estafet Informasi Aman:</strong> Ketika pengelola berganti, pengelola baru langsung bisa melihat informasi yang ditinggalkan pengelola sebelumnya.</li>
+              <li>History chat tetap terjaga sebagai aset data resmi unit aula.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 6: BUDAYA DIGITAL PROMOSI & KONTEN -->
+    <section class="slide" data-title="Budaya Digital: Promosi &amp; Konten Media Sosial">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">03 • Budaya Digital (Publikasi)</div>
+          <h2 class="slide-title">Promosi Aktif: Mengenalkan Aula agar Klien <em>Yakin</em></h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> Media Sosial</div>
+      </div>
+      <div class="slide-body">
+        <div class="callout-banner">
+          <div class="callout-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" />
+            </svg>
+          </div>
+          <p>Jangan sampai klien merasa seperti <strong>“membeli kucing dalam karung”</strong>. Pengelola harus aktif mengenalkan aula melalui media sosial—baik fasilitas, keunggulan aula, maupun harga—agar klien yakin.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+                </svg>
+              </div>
+              <h3>Video Fasilitas Aula</h3>
+            </div>
+            <p>Menampilkan kondisi nyata ruangan, kapasitas tamu, tata suara, pencahayaan, ruang rias, area parkir, hingga aksesibilitas lokasi.</p>
+          </div>
+          <div class="card card-brand">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+              </div>
+              <h3>Keunggulan Aula</h3>
+            </div>
+            <p>Menjawab pertanyaan klien: <em>“Kenapa harus memilih aula ini?”</em>—kenyamanan lingkungan, lokasi strategis, dan kualitas pelayanan.</p>
+          </div>
+          <div class="card card-gold">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                </svg>
+              </div>
+              <h3>Transparansi Harga</h3>
+            </div>
+            <p>Menyajikan informasi tarif sewa, pilihan sesi, dan rekanan catering secara terbuka di media sosial sehingga klien langsung yakin.</p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 12px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-card);">
+          <span style="font-size: 13px; font-weight: 700; color: var(--ink-600); margin-right: 4px;">Kanal Publikasi Aktif:</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #fdf2f8; border: 1px solid #fbcfe8; color: #be185d; font-size: 13px; font-weight: 700;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+            Instagram
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 13px; font-weight: 700;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.2 31.2 0 000 12a31.2 31.2 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.2 31.2 0 0024 12a31.2 31.2 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+            </svg>
+            YouTube
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-size: 13px; font-weight: 700;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z" />
+            </svg>
+            TikTok
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 7: MENGAPA HARUS BERJALAN BERSAMA -->
+    <section class="slide" data-title="Mengapa Budaya Digital &amp; Aplikasi Harus Berjalan Bersama?">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">04 • Filosofi Pemasaran &amp; Layanan</div>
+          <h2 class="slide-title">Mengapa Budaya Digital &amp; Aplikasi Harus <em>Berjalan Bersama</em>?</h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> Sinergi</div>
+      </div>
+      <div class="slide-body">
+        <div class="callout-banner">
+          <div class="callout-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z" /><line x1="9" y1="22" x2="15" y2="22" />
+            </svg>
+          </div>
+          <p>Dalam dunia marketing kita mengenal prinsip: <strong>“Anggap semua orang belum tahu; jika memang mereka sudah tahu, kita pun sudah siap.”</strong></p>
+        </div>
+        <div class="grid-2">
+          <div class="card card-brand">
+            <div class="stat-chip">Belum Tahu</div>
+            <h3>Wadah Komunikasi Siap &amp; Konten Menarik</h3>
+            <p style="margin-top: 8px;">Mewakili prinsip <strong>“Anggap semua orang belum tahu”</strong>—klien pasti perlu bertanya dan mengenal aula kita terlebih dahulu melalui konten media sosial yang menarik serta WA Center yang responsif.</p>
+          </div>
+          <div class="card card-gold">
+            <div class="stat-chip">Sudah Siap</div>
+            <h3>Wadah Aplikasi Booking</h3>
+            <p style="margin-top: 8px;">Mewakili prinsip <strong>“Jika mereka sudah tahu, kita pun sudah siap”</strong>—ketika calon klien sudah tertarik dan ingin memesan tanggal, aplikasi booking kita sudah siap melayani secara tertib dan cepat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 8: PETA PROSES BISNIS -->
+    <section class="slide" data-title="Peta Proses Bisnis End-to-End">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">05 • Proses Bisnis Sistem</div>
+          <h2 class="slide-title">Peta Proses Bisnis <em>All Booking</em> (End-to-End)</h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> Workflow</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="wf-card">
+            <span class="wf-num">Tahap 01 • Pusat</span>
+            <h4>Super Admin</h4>
+            <p>Membuat akun &amp; data cabang Al Azhar yang memiliki aula disewakan beserta menu kebutuhannya.</p>
+          </div>
+          <div class="wf-card">
+            <span class="wf-num">Tahap 02 • Pengelola</span>
+            <h4>Master Data Cabang</h4>
+            <p>Admin Cabang menginput Master Data: <strong>Sesi</strong>, <strong>Jenis Acara</strong>, dan <strong>Rekanan Catering</strong>.</p>
+          </div>
+          <div class="wf-card">
+            <span class="wf-num">Tahap 03 • Pengelola</span>
+            <h4>Buka Jadwal</h4>
+            <p>Admin Cabang membuka jadwal tersedia sesuai aturan hari dan sesi peruntukan acara.</p>
+          </div>
+          <div class="wf-card gold">
+            <span class="wf-num">Tahap 04 • Klien</span>
+            <h4>Daftar &amp; Book (Maks 1)</h4>
+            <p>Klien mendaftar akun lalu memilih dan mem-book maksimal <strong>1 jadwal</strong> yang tersedia.</p>
+          </div>
+          <div class="wf-card gold">
+            <span class="wf-num">Tahap 05 • Klien</span>
+            <h4>Kewajiban DP H+15</h4>
+            <p>Klien wajib membayar uang DP maksimal <strong>H+15 hari</strong> setelah klik book untuk mengunci tanggal.</p>
+          </div>
+          <div class="wf-card">
+            <span class="wf-num">Tahap 06 • Otomatis</span>
+            <h4>Auto-Hapus Kadaluarsa</h4>
+            <p>Jika melewati batas waktu belum DP, sistem otomatis menghapus bookingan tersebut.</p>
+          </div>
+          <div class="wf-card">
+            <span class="wf-num">Tahap 07 • Verifikasi</span>
+            <h4>Bukti Bayar &amp; ACC</h4>
+            <p>Klien wajib melampirkan gambar bukti bayar ke aplikasi, lalu Admin Cabang meng-<strong>ACC</strong> pembayaran.</p>
+          </div>
+          <div class="wf-card gold">
+            <span class="wf-num">Tahap 08 • Kontrol</span>
+            <h4>Reschedule &amp; Monitoring</h4>
+            <p>Ganti tanggal maks <strong>1x</strong> (butuh notif &amp; ACC pengelola). Pimpinan memantau seluruh aktivitas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 9: SETUP PENGELOLA, MASTER DATA & ATURAN BUKA JADWAL -->
+    <section class="slide" data-title="Setup Pengelola, Master Data &amp; Aturan Buka Jadwal">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">06 • Proses Bisnis Pengelola</div>
+          <h2 class="slide-title">Setup Pengelola, Master Data &amp; Aturan <em>Buka Jadwal</em></h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> Admin &amp; Jadwal</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" />
+                </svg>
+              </div>
+              <h3>1. Super Admin &amp; 2. Admin Cabang</h3>
+            </div>
+            <ul>
+              <li><strong>Super Admin:</strong> Membuat akun untuk cabang Al Azhar yang memiliki aula disewakan beserta menu yang dibutuhkan.</li>
+              <li><strong>Admin Cabang:</strong> Menginput Modul Master Data yang terdiri dari <strong>Sesi</strong>, <strong>Jenis Acara</strong>, dan <strong>Rekanan Catering</strong>.</li>
+            </ul>
+          </div>
+          <div class="card card-brand">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+              <h3>3. Modul Transaksi — Buka Jadwal</h3>
+            </div>
+            <p>Tidak semua hari bisa digunakan untuk semua acara. Admin Cabang membuka jadwal sesuai ketersediaan hari dan aturan operasional berikut:</p>
+          </div>
+        </div>
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Kategori Acara</th>
+              <th>Hari Operasional</th>
+              <th>Pembagian Sesi</th>
+              <th>Ketentuan Pengecualian</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag-pill">Seminar / Pengajian / Sejenisnya</span></td>
+              <td><strong>Selasa, Rabu, Kamis</strong></td>
+              <td>Full Sesi (Pagi sampai Sore)</td>
+              <td>Dapat dibuka di <strong>Sabtu – Ahad</strong> hanya jika kondisi jadwal kosong sama sekali.</td>
+            </tr>
+            <tr>
+              <td><span class="tag-pill gold">Wedding / Resepsi</span></td>
+              <td><strong>Sabtu – Ahad</strong></td>
+              <td>2 Sesi: <strong>Pagi (07.00–14.00)</strong> &amp; <strong>Malam (15.00–21.00)</strong></td>
+              <td>Menjaga optimalisasi akhir pekan khusus acara pernikahan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HALAMAN 10: KETENTUAN BOOKING, DP, PEMBAYARAN & GANTI TANGGAL -->
+    <section class="slide" data-title="Ketentuan Booking, DP, Pembayaran &amp; Ganti Tanggal">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">07 • Proses Bisnis Klien</div>
+          <h2 class="slide-title">Ketentuan Booking, DP <em>H+15</em>, Pembayaran &amp; Ganti Tanggal</h2>
+        </div>
+        <div class="unit-pill"><img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" /> Aturan Klien</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card card-brand">
+            <div class="stat-chip">1 Jadwal</div>
+            <h3>Batas Booking Klien</h3>
+            <p>Setelah mendaftar akun, setiap klien hanya diperbolehkan mem-book <strong>1 jadwal</strong> saja.</p>
+          </div>
+          <div class="card card-gold">
+            <div class="stat-chip">H+15</div>
+            <h3>Batas Bayar DP</h3>
+            <p>Klien wajib membayar DP setelah <strong>H+15 hari</strong> sejak klik book untuk mengunci tanggal terpilih.</p>
+          </div>
+          <div class="card card-rose">
+            <div class="stat-chip">Auto</div>
+            <h3>Hapus Jika Lewat</h3>
+            <p>Jika melewati batas waktu dan belum DP, <strong>sistem otomatis menghapus bookingan</strong>.</p>
+          </div>
+          <div class="card card-brand">
+            <div class="stat-chip">Maks 1x</div>
+            <h3>Ganti Tanggal (Reschedule)</h3>
+            <p>Kirim pesan/notif ke pengelola; jika di-<strong>ACC pengelola</strong>, tanggal yang sudah di-DP bisa diubah maksimal <strong>1 kali</strong>.</p>
+          </div>
+        </div>
+        <div class="callout-banner">
+          <div class="callout-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <p><strong>Wajib Bukti Bayar &amp; ACC Admin:</strong> Untuk pembayaran wajib melampirkan bukti bayar dan mengirim gambar ke aplikasi, lalu Admin akan meng-<strong>ACC</strong> bukti bayar tersebut.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 11: PENUTUP -->
+    <section class="slide slide-hero" data-title="Penutup &amp; Langkah Selanjutnya">
+      <svg class="geo-watermark" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="88" stroke="white" stroke-width="1.5" />
+        <polygon points="100,14 186,100 100,186 14,100" stroke="white" stroke-width="1.5" />
+        <rect x="40" y="40" width="120" height="120" stroke="white" stroke-width="1.5" />
+      </svg>
+      <div class="hero-top-brand">
+        <div class="hero-logo-wrap">
+          <img src="./logo-alazhar.png" alt="Logo YPI Al Azhar" />
+        </div>
+        <div class="hero-badge">Penutup &amp; Rencana Aksi</div>
+      </div>
+      <h2 class="hero-title" style="font-size: 38px;">Menyatukan <em>Budaya Digital</em> &amp; Sistem <em>Booking Aula</em></h2>
+      <p class="hero-subtitle" style="margin-bottom: 26px;">
+        Aplikasi terbaik lahir dari proses bisnis yang jelas dan budaya kerja digital yang siap di seluruh unit aula YPI Al Azhar.
+      </p>
+      <div class="grid-3" style="max-width: 1020px;">
+        <div class="card" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); backdrop-filter: blur(8px);">
+          <h3 style="color: #9dd8ff; margin-bottom: 8px;">1. Aktifkan WA Center</h3>
+          <p style="color: rgba(255,255,255,0.9);">Wadah komunikasi 1 pintu agar estafet informasi tetap terjaga saat pengelola berganti.</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); backdrop-filter: blur(8px);">
+          <h3 style="color: #9dd8ff; margin-bottom: 8px;">2. Promosi Media Sosial</h3>
+          <p style="color: rgba(255,255,255,0.9);">Kenalkan fasilitas, keunggulan, dan harga aula agar klien yakin sebelum memesan.</p>
+        </div>
+        <div class="card" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); backdrop-filter: blur(8px);">
+          <h3 style="color: #9dd8ff; margin-bottom: 8px;">3. Jalankan Sistem 1 Pintu</h3>
+          <p style="color: rgba(255,255,255,0.9);">Terapkan jadwal tertib, DP H+15, ACC bukti bayar, dan kontrol terpusat pimpinan.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="controls-left">
+      <span id="slideCounter">Slide 1 / 11</span>
+      <div class="dots" id="dotsContainer"></div>
+    </div>
+    <div class="btn-group">
+      <button class="ctrl-btn" id="overviewBtn" type="button" title="Lihat semua slide (G)">Daftar Slide</button>
+      <button class="ctrl-btn" id="fullscreenBtn" type="button" title="Layar penuh (F)">Layar Penuh</button>
+      <button class="ctrl-btn" id="prevBtn" type="button">← Sebelumnya</button>
+      <button class="ctrl-btn" id="nextBtn" type="button">Berikutnya →</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW MODAL -->
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-top">
+      <div>
+        <h3 style="font-size: 20px;">Daftar Slide Presentasi</h3>
+        <p style="font-size: 13px; color: #9ab8d4; margin-top: 4px;">Klik salah satu kartu untuk langsung berpindah ke slide tersebut (Esc untuk menutup)</p>
+      </div>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">Tutup ✕</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsContainer = document.getElementById('dotsContainer');
+      const counter = document.getElementById('slideCounter');
+      const progressFill = document.getElementById('progressFill');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      let current = 0;
+
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.title = `Slide ${idx + 1}`;
+        dot.addEventListener('click', () => goTo(idx));
+        dotsContainer.appendChild(dot);
+
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb-card' + (idx === 0 ? ' current' : '');
+        const titleText = slide.dataset.title || `Slide ${idx + 1}`;
+        thumb.innerHTML = `<small>Halaman ${String(idx + 1).padStart(2, '0')}</small><h4>${titleText}</h4>`;
+        thumb.addEventListener('click', () => {
+          goTo(idx);
+          overviewModal.classList.remove('open');
+        });
+        overviewGrid.appendChild(thumb);
+      });
+
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const thumbs = Array.from(document.querySelectorAll('.thumb-card'));
+
+      function goTo(index) {
+        if (index < 0 || index >= slides.length) return;
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        thumbs[current].classList.remove('current');
+        current = index;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+        thumbs[current].classList.add('current');
+        counter.textContent = `Slide ${current + 1} / ${slides.length}`;
+        progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      overviewBtn.addEventListener('click', () => overviewModal.classList.toggle('open'));
+      closeOverviewBtn.addEventListener('click', () => overviewModal.classList.remove('open'));
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+          overviewModal.classList.remove('open');
+          return;
+        }
+        if (overviewModal.classList.contains('open')) return;
+
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === 'g' || e.key === 'G') {
+          overviewModal.classList.toggle('open');
+        }
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
